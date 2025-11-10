@@ -136,7 +136,7 @@ export default function HomePage(): React.ReactElement {
                   <div className="card-body">
                     <p className="description">{mindmap.description || 'No description'}</p>
                     <div className="stats">
-                      <span>Nodes: {mindmap.nodes.size || 0}</span>
+                      <span>Nodes: {mindmap.nodes?.length || mindmap.nodes?.size || 0}</span>
                       <span>•</span>
                       <span>Modified: {new Date(mindmap.updatedAt).toLocaleDateString()}</span>
                     </div>

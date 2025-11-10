@@ -15,53 +15,106 @@ export default function NodeEditor({ node, mindmap, onUpdate }: NodeEditorProps)
   const [notes, setNotes] = useState(node.notes);
   const [priority, setPriority] = useState(node.priority);
   const [tagInput, setTagInput] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const handleSaveLabel = async () => {
     if (label.trim() && label !== node.label) {
+      setSaving(true);
       node.label = label;
-      await fetch(`/api/mindmaps/${mindmap.id}/nodes/${node.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label }),
-      });
-      onUpdate(mindmap);
+      try {
+        await fetch(`/api/mindmaps/${mindmap.id}/nodes/${node.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ label }),
+        });
+        onUpdate(mindmap);
+      } catch (error) {
+        console.error('Failed to update label:', error);
+        // Revert on error
+        setLabel(node.label);
+      } finally {
+        setSaving(false);
+      }
     }
     setEditMode(false);
   };
 
   const handleSaveNotes = async () => {
+    setSaving(true);
     node.notes = notes;
-    await fetch(`/api/mindmaps/${mindmap.id}/nodes/${node.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notes }),
-    });
-    onUpdate(mindmap);
+    try {
+      await fetch(`/api/mindmaps/${mindmap.id}/nodes/${node.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes }),
+      });
+      onUpdate(mindmap);
+    } catch (error) {
+      console.error('Failed to save notes:', error);
+      // Revert on error
+      setNotes(node.notes);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handlePriorityChange = async (newPriority: Node['priority']) => {
     setPriority(newPriority);
+    setSaving(true);
     node.priority = newPriority;
-    await fetch(`/api/mindmaps/${mindmap.id}/nodes/${node.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ priority: newPriority }),
-    });
-    onUpdate(mindmap);
-  };
-
-  const handleAddTag = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && tagInput.trim()) {
-      const newTags = [...node.tags, tagInput.trim()];
-      node.tags = newTags;
-      setTagInput('');
+    try {
+      await fetch(`/api/mindmaps/${mindmap.id}/nodes/${node.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ priority: newPriority }),
+      });
       onUpdate(mindmap);
+    } catch (error) {
+      console.error('Failed to update priority:', error);
+      // Revert on error
+      setPriority(node.priority);
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleRemoveTag = (tag: string) => {
-    node.tags = node.tags.filter((t) => t !== tag);
-    onUpdate(mindmap);
+  const handleAddTag = async (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && tagInput.trim()) {
+      const newTags = [...node.tags, tagInput.trim()];
+      node.tags = newTags;
+      try {
+        await fetch(`/api/mindmaps/${mindmap.id}/nodes/${node.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tags: newTags }),
+        });
+        setTagInput('');
+        onUpdate(mindmap);
+      } catch (error) {
+        console.error('Failed to add tag:', error);
+        // Revert change on error
+        node.tags = node.tags.filter((t) => t !== tagInput.trim());
+      }
+    }
+  };
+
+  const handleRemoveTag = async (tag: string) => {
+    const originalTags = [...node.tags];
+    const newTags = node.tags.filter((t) => t !== tag);
+    node.tags = newTags;
+    
+    try {
+      await fetch(`/api/mindmaps/${mindmap.id}/nodes/${node.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tags: newTags }),
+      });
+      onUpdate(mindmap);
+    } catch (error) {
+      console.error('Failed to remove tag:', error);
+      // Revert change on error
+      node.tags = originalTags;
+    }
   };
 
   const handleColorChange = async (color: string) => {
@@ -76,6 +129,12 @@ export default function NodeEditor({ node, mindmap, onUpdate }: NodeEditorProps)
 
   return (
     <div className="node-editor">
+      {saving && (
+        <div className="saving-indicator">
+          <span>Saving...</span>
+        </div>
+      )}
+      
       <div className="editor-section">
         <h3>Node Details</h3>
 

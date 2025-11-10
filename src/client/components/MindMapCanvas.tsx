@@ -118,6 +118,22 @@ export default function MindMapCanvas({
     rect.setAttribute('stroke', selectedNodeId === node.id ? '#ff6b6b' : 'transparent');
     rect.setAttribute('stroke-width', '2');
 
+    // Add hover effect
+    rect.addEventListener('mouseenter', () => {
+      if (selectedNodeId !== node.id) {
+        rect.setAttribute('stroke', '#333');
+        rect.setAttribute('stroke-width', '1');
+        rect.setAttribute('opacity', '0.8');
+      }
+    });
+
+    rect.addEventListener('mouseleave', () => {
+      if (selectedNodeId !== node.id) {
+        rect.setAttribute('stroke', 'transparent');
+        rect.setAttribute('opacity', '1');
+      }
+    });
+
     // Draw text
     const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     text.setAttribute('x', String(pos.x));
@@ -144,7 +160,7 @@ export default function MindMapCanvas({
     <div className="mindmap-canvas" ref={canvasRef}>
       <svg ref={svgRef} className="mindmap-svg"></svg>
       <div className="canvas-controls">
-        <p className="canvas-hint">Click on nodes to select them • Scroll to zoom</p>
+        <p className="canvas-hint">Click nodes to select • Tab to add child • Delete to remove • Ctrl+S to save</p>
       </div>
     </div>
   );
