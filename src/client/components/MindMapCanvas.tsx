@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
 import type { MindMap, Node } from '../../types/index';
 import './MindMapCanvas.css';
 
@@ -6,14 +6,12 @@ interface MindMapCanvasProps {
   mindmap: MindMap;
   selectedNodeId: string | null;
   onSelectNode: (nodeId: string) => void;
-  onUpdate: (mindmap: MindMap) => void;
 }
 
 export default function MindMapCanvas({
   mindmap,
   selectedNodeId,
   onSelectNode,
-  onUpdate,
 }: MindMapCanvasProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);

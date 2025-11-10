@@ -14,7 +14,6 @@ app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 
 // In-memory storage (replace with database in production)
 const mindmaps: Map<string, MindMap> = new Map();
-const users: Map<string, any> = new Map();
 const sharedLinks: Map<string, any> = new Map();
 
 // Utils
@@ -378,7 +377,7 @@ app.get('/mindmaps/:id/statistics', (req, res) => {
   res.json(stats);
 });
 
-function calculateMaxDepth(mindmap: MindMap, nodeId: string = '', depth: number = 0): number {
+function calculateMaxDepth(mindmap: MindMap, nodeId = '', depth = 0): number {
   const node = nodeId ? mindmap.nodes.get(nodeId) : mindmap.nodes.get(mindmap.rootNodeId);
   if (!node || !node.children.length) return depth;
 

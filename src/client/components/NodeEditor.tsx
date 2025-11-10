@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Clock, Tag } from 'lucide-react';
+import { useState } from 'react';
+import { AlertCircle, Tag } from 'lucide-react';
 import type { Node, MindMap } from '../../types/index';
 import './NodeEditor.css';
 
@@ -73,8 +73,6 @@ export default function NodeEditor({ node, mindmap, onUpdate }: NodeEditorProps)
     });
     onUpdate(mindmap);
   };
-
-  const isRoot = node.id === mindmap.rootNodeId;
 
   return (
     <div className="node-editor">
