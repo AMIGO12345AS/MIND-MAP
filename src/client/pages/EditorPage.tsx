@@ -15,15 +15,37 @@ export default function EditorPage(): React.ReactElement {
   const [editingTitle, setEditingTitle] = useState(false);
   const [title, setTitle] = useState('');
   const [unsavedChanges, setUnsavedChanges] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
     fetchMindmap();
   }, [id]);
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+      if (e.key === 'Delete' && selectedNodeId) {
+        handleDeleteNode();
+      }
+      if (e.key === 'Tab' && selectedNodeId) {
+        e.preventDefault();
+        handleAddNode();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedNodeId, mindmap, handleSave, handleDeleteNode, handleAddNode]);
+
   const fetchMindmap = async () => {
     try {
       setLoading(true);
+      setError(null);
       const response = await fetch(`/api/mindmaps/${id}`);
       if (!response.ok) throw new Error('Failed to fetch');
       const data = await response.json();
@@ -34,7 +56,8 @@ export default function EditorPage(): React.ReactElement {
       setSelectedNodeId(data.rootNodeId);
     } catch (error) {
       console.error('Failed to load mind map:', error);
-      navigate('/');
+      setError('Failed to load mind map');
+      setTimeout(() => navigate('/'), 2000);
     } finally {
       setLoading(false);
     }
@@ -44,6 +67,7 @@ export default function EditorPage(): React.ReactElement {
     async (updatedMap: MindMap) => {
       if (!id) return;
       try {
+        setError(null);
         const dataToSend = {
           ...updatedMap,
           nodes: Array.from(updatedMap.nodes.values()),
@@ -56,6 +80,7 @@ export default function EditorPage(): React.ReactElement {
         setUnsavedChanges(false);
       } catch (error) {
         console.error('Failed to save mind map:', error);
+        setError('Failed to save mind map');
       }
     },
     [id]
@@ -65,6 +90,7 @@ export default function EditorPage(): React.ReactElement {
     if (!mindmap || !selectedNodeId) return;
 
     try {
+      setError(null);
       const response = await fetch(`/api/mindmaps/${mindmap.id}/nodes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -86,6 +112,7 @@ export default function EditorPage(): React.ReactElement {
       await saveMindmap(updated);
     } catch (error) {
       console.error('Failed to add node:', error);
+      setError('Failed to add node');
     }
   }, [mindmap, selectedNodeId, saveMindmap]);
 
@@ -95,6 +122,7 @@ export default function EditorPage(): React.ReactElement {
     if (!window.confirm('Delete this node and all its children?')) return;
 
     try {
+      setError(null);
       await fetch(`/api/mindmaps/${mindmap.id}/nodes/${selectedNodeId}`, {
         method: 'DELETE',
       });
@@ -115,6 +143,7 @@ export default function EditorPage(): React.ReactElement {
       await saveMindmap(updated);
     } catch (error) {
       console.error('Failed to delete node:', error);
+      setError('Failed to delete node');
     }
   }, [mindmap, selectedNodeId, saveMindmap]);
 
@@ -148,6 +177,13 @@ export default function EditorPage(): React.ReactElement {
 
   return (
     <div className="editor-page">
+      {error && (
+        <div className="error-banner">
+          <span>{error}</span>
+          <button onClick={() => setError(null)} className="error-close">×</button>
+        </div>
+      )}
+      
       <div className="editor-header">
         <div className="editor-title-section">
           {editingTitle ? (
@@ -179,11 +215,11 @@ export default function EditorPage(): React.ReactElement {
             <Save size={18} />
             {unsavedChanges ? 'Save Changes' : 'Saved'}
           </button>
-          <button className="add-btn" onClick={handleAddNode} title="Add child node">
+          <button className="add-btn" onClick={handleAddNode} title="Add child node (Tab)">
             <Plus size={18} />
             Add Node
           </button>
-          <button className="delete-btn" onClick={handleDeleteNode} title="Delete node">
+          <button className="delete-btn" onClick={handleDeleteNode} title="Delete node (Delete)">
             <Trash2 size={18} />
           </button>
           <button className="settings-btn">
@@ -206,9 +242,20 @@ export default function EditorPage(): React.ReactElement {
             <NodeEditor
               node={selectedNode}
               mindmap={mindmap}
-              onUpdate={() => {
-                setMindmap({ ...mindmap });
-                setUnsavedChanges(true);
+              onUpdate={async (updatedMindmap) => {
+                // Fetch the latest version from the server to ensure consistency
+                try {
+                  const response = await fetch(`/api/mindmaps/${id}`);
+                  const data = await response.json();
+                  const nodesMap = new Map(data.nodes.map((n: Node) => [n.id, n]));
+                  setMindmap({ ...data, nodes: nodesMap });
+                  setUnsavedChanges(false);
+                } catch (error) {
+                  console.error('Failed to refresh mind map:', error);
+                  // Fallback to local update if refresh fails
+                  setMindmap({ ...updatedMindmap });
+                  setUnsavedChanges(true);
+                }
               }}
             />
           )}

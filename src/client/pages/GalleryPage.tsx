@@ -51,7 +51,7 @@ export default function GalleryPage(): React.ReactElement {
         result.sort((a, b) => a.title.localeCompare(b.title));
         break;
       case 'size':
-        result.sort((a, b) => b.nodes.size - a.nodes.size);
+        result.sort((a, b) => (b.nodes?.length || b.nodes?.size || 0) - (a.nodes?.length || a.nodes?.size || 0));
         break;
       case 'recent':
       default:
@@ -107,7 +107,7 @@ export default function GalleryPage(): React.ReactElement {
                   <div className="item-info">
                     <h3>{mindmap.title}</h3>
                     <p className="item-meta">
-                      {mindmap.nodes.size} nodes • {new Date(mindmap.updatedAt).toLocaleDateString()}
+                      {mindmap.nodes?.length || mindmap.nodes?.size || 0} nodes • {new Date(mindmap.updatedAt).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
