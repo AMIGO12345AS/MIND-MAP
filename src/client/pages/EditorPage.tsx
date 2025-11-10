@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Save, Plus, Edit2, Trash2, Settings } from 'lucide-react';
 import type { MindMap, Node } from '../../types/index';
@@ -6,11 +6,7 @@ import MindMapCanvas from '../components/MindMapCanvas';
 import NodeEditor from '../components/NodeEditor';
 import './EditorPage.css';
 
-interface EditorPageProps {
-  user: any;
-}
-
-export default function EditorPage({ user }: EditorPageProps) {
+export default function EditorPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [mindmap, setMindmap] = useState<MindMap | null>(null);
@@ -198,23 +194,19 @@ export default function EditorPage({ user }: EditorPageProps) {
 
       <div className="editor-content">
         <div className="canvas-container">
-          <MindMapCanvas
-            mindmap={mindmap}
-            selectedNodeId={selectedNodeId}
-            onSelectNode={setSelectedNodeId}
-            onUpdate={(updated) => {
-              setMindmap(updated);
-              setUnsavedChanges(true);
-            }}
-          />
-        </div>
+           <MindMapCanvas
+             mindmap={mindmap}
+             selectedNodeId={selectedNodeId}
+             onSelectNode={setSelectedNodeId}
+           />
+         </div>
 
         <div className="sidebar">
           {selectedNode && (
             <NodeEditor
               node={selectedNode}
               mindmap={mindmap}
-              onUpdate={(updated) => {
+              onUpdate={() => {
                 setMindmap({ ...mindmap });
                 setUnsavedChanges(true);
               }}

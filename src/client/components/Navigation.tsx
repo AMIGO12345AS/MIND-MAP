@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X, Brain, Plus, Grid, Settings, LogOut } from 'lucide-react';
 import './Navigation.css';

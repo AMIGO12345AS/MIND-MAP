@@ -1,12 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Save, Upload, Download, Trash2 } from 'lucide-react';
 import './SettingsPage.css';
 
-interface SettingsPageProps {
-  user: any;
-}
-
-export default function SettingsPage({ user }: SettingsPageProps) {
+export default function SettingsPage(): React.ReactElement {
   const [settings, setSettings] = useState({
     theme: localStorage.getItem('theme') || 'light',
     autoSave: localStorage.getItem('autoSave') !== 'false',

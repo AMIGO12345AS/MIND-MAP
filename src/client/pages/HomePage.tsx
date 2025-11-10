@@ -1,14 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Download, Upload, Trash2 } from 'lucide-react';
+import { Plus, Download, Trash2 } from 'lucide-react';
 import type { MindMap } from '../../types/index';
 import './HomePage.css';
 
-interface HomePageProps {
-  user: any;
-}
-
-export default function HomePage({ user }: HomePageProps) {
+export default function HomePage(): React.ReactElement {
   const [mindmaps, setMindmaps] = useState<MindMap[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();

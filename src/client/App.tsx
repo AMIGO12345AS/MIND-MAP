@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import EditorPage from './pages/EditorPage';
 import GalleryPage from './pages/GalleryPage';
@@ -41,10 +41,10 @@ export default function App() {
       <div className="app">
         <Navigation user={user} />
         <Routes>
-          <Route path="/" element={<HomePage user={user} />} />
-          <Route path="/editor/:id" element={<EditorPage user={user} />} />
-          <Route path="/gallery" element={<GalleryPage user={user} />} />
-          <Route path="/settings" element={<SettingsPage user={user} />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/editor/:id" element={<EditorPage />} />
+          <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Routes>
       </div>
     </Router>

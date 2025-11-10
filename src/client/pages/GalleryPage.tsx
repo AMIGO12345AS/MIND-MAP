@@ -1,14 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Filter } from 'lucide-react';
 import type { MindMap } from '../../types/index';
 import './GalleryPage.css';
 
-interface GalleryPageProps {
-  user: any;
-}
-
-export default function GalleryPage({ user }: GalleryPageProps) {
+export default function GalleryPage(): React.ReactElement {
   const [mindmaps, setMindmaps] = useState<MindMap[]>([]);
   const [filtered, setFiltered] = useState<MindMap[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
