@@ -16,6 +16,26 @@ app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 const mindmaps: Map<string, MindMap> = new Map();
 const sharedLinks: Map<string, any> = new Map();
 
+function serializeMindMap(
+  mindmap: MindMap
+): Omit<MindMap, 'nodes'> & { nodes: Node[] } {
+  return {
+    ...mindmap,
+    nodes: Array.from(mindmap.nodes.values()),
+  };
+}
+
+function mapNodesFromArray(
+  nodes: Node[] | undefined,
+  fallback: Map<string, Node>
+): Map<string, Node> {
+  if (!nodes || !Array.isArray(nodes)) {
+    return fallback;
+  }
+
+  return new Map(nodes.map((node) => [node.id, node]));
+}
+
 // Utils
 function createDefaultNode(id: string, label: string, parentId: string | null = null): Node {
   return {
@@ -86,11 +106,11 @@ app.post('/mindmaps', (req, res) => {
   const { title = 'New Mind Map' } = req.body;
   const mindmap = createDefaultMindMap(title);
   mindmaps.set(mindmap.id, mindmap);
-  res.status(201).json(mindmap);
+  res.status(201).json(serializeMindMap(mindmap));
 });
 
 app.get('/mindmaps', (_req, res) => {
-  const maps = Array.from(mindmaps.values());
+  const maps = Array.from(mindmaps.values()).map(serializeMindMap);
   res.json(maps);
 });
 
@@ -99,7 +119,7 @@ app.get('/mindmaps/:id', (req, res) => {
   if (!mindmap) {
     return res.status(404).json({ error: 'Mind map not found' });
   }
-  res.json(mindmap);
+  res.json(serializeMindMap(mindmap));
 });
 
 app.put('/mindmaps/:id', (req, res) => {
@@ -108,15 +128,20 @@ app.put('/mindmaps/:id', (req, res) => {
     return res.status(404).json({ error: 'Mind map not found' });
   }
 
-  const updated = {
+  const payload = (req.body ?? {}) as Partial<MindMap> & { nodes?: unknown };
+  const incomingNodes = Array.isArray(payload.nodes) ? (payload.nodes as Node[]) : undefined;
+  const { nodes: _ignoredNodes, ...rest } = payload;
+
+  const updated: MindMap = {
     ...mindmap,
-    ...req.body,
+    ...rest,
+    nodes: mapNodesFromArray(incomingNodes, mindmap.nodes),
     updatedAt: Date.now(),
     version: mindmap.version + 1,
   };
 
   mindmaps.set(req.params.id, updated);
-  res.json(updated);
+  res.json(serializeMindMap(updated));
 });
 
 app.delete('/mindmaps/:id', (req, res) => {
@@ -228,10 +253,7 @@ app.post('/mindmaps/:id/export', (req, res) => {
 
   switch (format) {
     case 'json':
-      exported = {
-        ...mindmap,
-        nodes: Array.from(mindmap.nodes.values()),
-      };
+      exported = serializeMindMap(mindmap);
       res.json(exported);
       break;
 
@@ -275,7 +297,7 @@ app.post('/mindmaps/import', (req, res) => {
     }
 
     mindmaps.set(mindmap.id, mindmap);
-    res.status(201).json(mindmap);
+    res.status(201).json(serializeMindMap(mindmap));
   } catch (error) {
     res.status(400).json({ error: 'Invalid import data' });
   }
